@@ -22,6 +22,23 @@
 namespace WingsOfSteel
 {
 
+namespace
+{
+
+class FatalErrorLogTarget : public ILogTarget
+{
+public:
+    void Log(const std::string& text, Log::Level level) override
+    {
+        if (level == Log::Level::Error)
+        {
+            WebInterop::NotifyFatalError("Apsis stopped working. Reload the page to try again.\n\n" + text);
+        }
+    }
+};
+
+} // namespace
+
 WebInterop* WebInterop::s_pInstance = nullptr;
 
 WebInterop::WebInterop()
@@ -181,6 +198,28 @@ void WebInterop::NotifyGroupFiltersChanged(GroupFilters* pGroupFilters)
     }
 
     onChanged(groupsArray);
+}
+
+void WebInterop::NotifyFatalError(const std::string& message)
+{
+    emscripten::val callbacks = emscripten::val::global("apsisCallbacks");
+    if (callbacks.isUndefined() || callbacks.isNull())
+    {
+        return;
+    }
+
+    emscripten::val onFatalError = callbacks["onFatalError"];
+    if (onFatalError.isUndefined())
+    {
+        return;
+    }
+
+    onFatalError(message);
+}
+
+void WebInterop::RegisterFatalErrorLogTarget()
+{
+    Log::AddLogTarget(std::make_shared<FatalErrorLogTarget>());
 }
 
 void WebInterop::SetGroupFilterEnabled(const std::string& groupId, bool enabled)

@@ -27,6 +27,14 @@ public:
 
     static void SetGroupFilterEnabled(const std::string& groupId, bool enabled);
 
+    // Shows `message` to the user instead of the app. The first report wins.
+    static void NotifyFatalError(const std::string& message);
+
+    // Log::Error aborts, so report every one to the page first. This is also how device loss,
+    // which Pandora treats as fatal, reaches the user. Register before Pandora's Initialize()
+    // so that failing to acquire the GPU is covered.
+    static void RegisterFatalErrorLogTarget();
+
 private:
     static WebInterop* s_pInstance;
 };

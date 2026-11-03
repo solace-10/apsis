@@ -174,6 +174,9 @@ void Sector::InitializeDatabase()
         },
         [](const std::string& error) {
             Log::Warning() << "Failed to retrieve space object data from the database: " << error;
+#if defined(TARGET_PLATFORM_WEB)
+            WebInterop::NotifyFatalError("Apsis couldn't download the satellite data. Check your connection and reload the page.");
+#endif
         });
 }
 
