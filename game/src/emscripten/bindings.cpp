@@ -14,6 +14,7 @@ struct SpaceObjectInterop
 {
     std::string objectName{ "UNKNOWN" };
     std::string objectId{ "0" };
+    std::string objectType{ "UNKNOWN" };
     float eccentricity{ 0.0f };
     float inclination{ 0.0f };
     float rightAscensionOfAscendingNode{ 0.0f };
@@ -31,6 +32,7 @@ EMSCRIPTEN_BINDINGS(apsis)
     emscripten::value_object<SpaceObjectInterop>("SpaceObject")
         .field("objectName", &SpaceObjectInterop::objectName)
         .field("objectId", &SpaceObjectInterop::objectId)
+        .field("objectType", &SpaceObjectInterop::objectType)
         .field("eccentricity", &SpaceObjectInterop::eccentricity)
         .field("inclination", &SpaceObjectInterop::inclination)
         .field("rightAscensionOfAscendingNode", &SpaceObjectInterop::rightAscensionOfAscendingNode)

@@ -10,6 +10,7 @@
 export interface SpaceObjectInterop {
 	objectName: string;
 	objectId: string;
+	objectType: string; // Space-Track OBJECT_TYPE, e.g. "ROCKET BODY"
 	noradCatalogueId: number;
 	eccentricity: number;
 	inclination: number;
@@ -22,6 +23,12 @@ export interface SpaceObjectInterop {
 	longitude: number;
 }
 
+const OBJECT_TYPES: Record<string, SpaceObjectType> = {
+	PAYLOAD: 'satellite',
+	DEBRIS: 'debris',
+	'ROCKET BODY': 'rocket_body'
+};
+
 /**
  * Convert raw interop data to SpaceObject.
  */
@@ -30,7 +37,7 @@ export function fromInterop(interop: SpaceObjectInterop): SpaceObject {
 		internationalDesignator: interop.objectId,
 		name: interop.objectName,
 		noradId: interop.noradCatalogueId,
-		objectType: 'satellite', // TODO: Add object type to interop
+		objectType: OBJECT_TYPES[interop.objectType] ?? 'unknown',
 		group: { id: 'unknown', name: 'Unknown', color: '#888888', visible: true, count: 0 },
 		eccentricity: interop.eccentricity,
 		inclination: interop.inclination,

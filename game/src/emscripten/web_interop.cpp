@@ -68,6 +68,7 @@ void WebInterop::NotifySpaceObjectSelected(EntitySharedPtr pEntity)
     interop.set("objectName", metadata.GetObjectName());
     interop.set("objectId", metadata.GetObjectId());
     interop.set("noradCatalogueId", metadata.GetNoradCatalogueId());
+    interop.set("objectType", metadata.GetObjectType());
     interop.set("eccentricity", orbitalElements.GetEccentricity());
     interop.set("inclination", orbitalElements.GetInclination());
     interop.set("rightAscensionOfAscendingNode", orbitalElements.GetRightAscensionOfAscendingNode());
@@ -130,6 +131,7 @@ void WebInterop::NotifySpaceObjectUpdated(EntitySharedPtr pEntity)
     interop.set("objectName", metadata.GetObjectName());
     interop.set("objectId", metadata.GetObjectId());
     interop.set("noradCatalogueId", metadata.GetNoradCatalogueId());
+    interop.set("objectType", metadata.GetObjectType());
     interop.set("eccentricity", orbitalElements.GetEccentricity());
     interop.set("inclination", orbitalElements.GetInclination());
     interop.set("rightAscensionOfAscendingNode", orbitalElements.GetRightAscensionOfAscendingNode());
