@@ -37,6 +37,15 @@ export const moduleLoading = writable<boolean>(true);
 export const moduleError = writable<string | null>(null);
 
 /**
+ * Show a message in place of the app. The first error is the cause and later ones are fallout,
+ * e.g. C++ reports a Log::Error and then the abort it triggers surfaces as an uncaught exception.
+ */
+export function reportFatalError(message: string): void {
+	moduleError.update((current) => current ?? message);
+	moduleLoading.set(false);
+}
+
+/**
  * Update groups store from C++ interop data.
  */
 export function setGroupsFromInterop(groups: SpaceObjectGroup[]): void {
@@ -57,7 +66,8 @@ export function setupWasmCallbacks(): void {
 		},
 		(groups: SpaceObjectGroup[]) => {
 			setGroupsFromInterop(groups);
-		}
+		},
+		reportFatalError
 	);
 	initializeCallbacks();
 }

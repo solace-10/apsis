@@ -17,11 +17,13 @@ import { fromInterop } from './types';
  */
 export type SpaceObjectCallback = (object: SpaceObject | null) => void;
 export type GroupFiltersCallback = (groups: SpaceObjectGroup[]) => void;
+export type FatalErrorCallback = (message: string) => void;
 
 // Callbacks registered by the app
 let onSelectionChange: SpaceObjectCallback | null = null;
 let onObjectUpdate: SpaceObjectCallback | null = null;
 let onGroupFiltersChange: GroupFiltersCallback | null = null;
+let onFatalError: FatalErrorCallback | null = null;
 
 /**
  * Register callbacks for space object updates from C++.
@@ -29,11 +31,13 @@ let onGroupFiltersChange: GroupFiltersCallback | null = null;
 export function registerCallbacks(
 	onSelected: SpaceObjectCallback,
 	onUpdated: SpaceObjectCallback,
-	onGroupFilters?: GroupFiltersCallback
+	onGroupFilters?: GroupFiltersCallback,
+	onFatal?: FatalErrorCallback
 ): void {
 	onSelectionChange = onSelected;
 	onObjectUpdate = onUpdated;
 	onGroupFiltersChange = onGroupFilters ?? null;
+	onFatalError = onFatal ?? null;
 }
 
 /**
@@ -46,6 +50,7 @@ export function initializeCallbacks(): void {
 		onSpaceObjectDeselected: () => void;
 		onSpaceObjectUpdated: (interop: SpaceObjectInterop) => void;
 		onGroupFiltersChanged: (groups: SpaceObjectGroup[]) => void;
+		onFatalError: (message: string) => void;
 	}
 
 	const callbacks: ApsisCallbacks = {
@@ -69,6 +74,11 @@ export function initializeCallbacks(): void {
 		onGroupFiltersChanged: (groups: SpaceObjectGroup[]) => {
 			if (onGroupFiltersChange) {
 				onGroupFiltersChange(groups);
+			}
+		},
+		onFatalError: (message: string) => {
+			if (onFatalError) {
+				onFatalError(message);
 			}
 		}
 	};
