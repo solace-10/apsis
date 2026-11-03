@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { selectedObject, selectObject } from '$lib/stores/game';
+	import { getOrbitType } from '$lib/orbitType';
 
 	function formatNumber(value: number, decimals: number = 2): string {
 		return value.toFixed(decimals);
@@ -14,13 +15,6 @@
 			unknown: 'Unknown'
 		};
 		return labels[type] || type;
-	}
-
-	function getOrbitType(altitude: number): string {
-		if (altitude < 2000) return 'LEO';
-		if (altitude < 35786) return 'MEO';
-		if (altitude >= 35786 && altitude <= 35800) return 'GEO';
-		return 'HEO';
 	}
 
 	function handleClose() {
@@ -59,7 +53,7 @@
 	<div class="info-panel panel">
 		<header class="panel-header">
 			<span class="panel-title">Selected object</span>
-			<span class="badge">{getOrbitType($selectedObject.altitude)}</span>
+			<span class="badge">{getOrbitType($selectedObject)}</span>
 			<button class="icon-btn" onclick={handleClose} aria-label="Close selected object">
 				<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
 			</button>
