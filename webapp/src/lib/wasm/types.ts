@@ -16,6 +16,7 @@ export interface SpaceObjectInterop {
 	rightAscensionOfAscendingNode: number;
 	argumentOfPericenter: number;
 	meanAnomaly: number;
+	meanMotion: number;
 	altitude: number;
 	velocity: number;
 	latitude: number;
@@ -37,6 +38,7 @@ export function fromInterop(interop: SpaceObjectInterop): SpaceObject {
 		raan: interop.rightAscensionOfAscendingNode,
 		argOfPerigee: interop.argumentOfPericenter,
 		meanAnomaly: interop.meanAnomaly,
+		meanMotion: interop.meanMotion,
 		altitude: interop.altitude,
 		velocity: interop.velocity,
 		latitude: interop.latitude,
@@ -57,6 +59,7 @@ export interface SpaceObject {
 	raan: number;               // Right Ascension of Ascending Node (degrees)
 	argOfPerigee: number;       // degrees
 	meanAnomaly: number;        // degrees
+	meanMotion: number;         // rev/day
 
 	// Current state
 	altitude: number;           // km above Earth surface

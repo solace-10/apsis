@@ -19,6 +19,7 @@ struct SpaceObjectInterop
     float rightAscensionOfAscendingNode{ 0.0f };
     float argumentOfPericenter{ 0.0f };
     float meanAnomaly{ 0.0f };
+    float meanMotion{ 0.0f };
     uint32_t noradCatalogueId{ 0 };
     float altitude{ 0.0f };
     float velocity{ 0.0f };
@@ -36,6 +37,7 @@ EMSCRIPTEN_BINDINGS(apsis)
         .field("rightAscensionOfAscendingNode", &SpaceObjectInterop::rightAscensionOfAscendingNode)
         .field("argumentOfPericenter", &SpaceObjectInterop::argumentOfPericenter)
         .field("meanAnomaly", &SpaceObjectInterop::meanAnomaly)
+        .field("meanMotion", &SpaceObjectInterop::meanMotion)
         .field("noradCatalogueId", &SpaceObjectInterop::noradCatalogueId)
         .field("altitude", &SpaceObjectInterop::altitude)
         .field("velocity", &SpaceObjectInterop::velocity)
