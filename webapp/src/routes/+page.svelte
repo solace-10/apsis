@@ -13,10 +13,6 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Apsis - Space Object Tracker</title>
-</svelte:head>
-
 <main class="app">
 	<Canvas />
 	<FilterControls />
