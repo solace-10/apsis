@@ -8,26 +8,26 @@ Apsis (Wings of Steel) is a cross-platform space object tracking and visualizati
 
 ## Build Commands
 
-### First-time setup (per worktree — do this automatically before the first build)
+### First-time setup
 
-We develop in git worktrees under `~/.herdr/worktrees/apsis/<branch>`. A fresh worktree is
-missing several gitignored build prerequisites that are NOT carried across from `main`.
-**Before the first build in a worktree, run `./scripts/worktree-setup.sh` without asking.**
-It is idempotent (creates only what's absent, borrowing from the canonical checkout at
-`~/dev/apsis`) and safe to re-run at any time. It handles:
+Native builds need none: `./build.sh linux debug` works in a fresh checkout. The first configure
+downloads the dependencies into the gitignored `pandora/ext/` (several GB, mostly Dawn). Don't symlink
+`pandora/ext/` to another checkout: configuring a new build directory deletes and re-clones what is
+in it.
 
-1. **`pandora/ext/`** (emsdk + FetchContent deps, ~4.1 GB, gitignored via `ext/` in
-   `pandora/.gitignore`) — symlinked to the canonical checkout's populated `ext/` to avoid a
-   4 GB re-download. Consequence: it is *shared*, so a dependency bump or
-   `pandora/scripts/setup_emscripten.sh` run in either tree is seen by both.
-2. **`.env`** at the repo root (holds `FORGE_AUTH_KEY_SECRET` for `forge upload`, gitignored) —
-   copied from the canonical checkout.
-3. **`game/bin/manifest.json`** (gitignored, generated per checkout) — bootstrapped via
+Before the first web build in a checkout, run `./scripts/worktree-setup.sh` without asking. It copies
+what's missing from `~/dev/apsis` (overridable via `APSIS_MAIN_CHECKOUT`), never
+modifies that checkout, and is safe to re-run. It handles:
+
+1. **`pandora/ext/emsdk/`**: the Emscripten toolchain. Without it, configuring a web build fails with
+   `Could not find toolchain file: ".../Emscripten.cmake"`. If `~/dev/apsis` has none, run
+   `pandora/scripts/setup_emscripten.sh`.
+2. **`.env`** at the repo root, which holds `FORGE_AUTH_KEY_SECRET` for `forge upload`. Never commit
+   it or print its contents.
+3. **`game/bin/manifest.json`** (gitignored, generated per checkout): bootstrapped via
    `./pandora/tools/forge/bin/forge-<os>-<arch> manifest`. This is not strictly required,
    because the `add_custom_command` in `game/CMakeLists.txt` declares
    `OUTPUT "${MANIFEST_OUTPUT}"` and CMake can therefore generate it itself.
-
-After this, `./build.sh linux debug` works.
 
 Note that `forge manifest` ships **everything** under `game/bin/data/core/` and has no exclude
 mechanism, so don't put documentation or other non-runtime files in that tree — see
