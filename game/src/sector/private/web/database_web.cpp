@@ -59,7 +59,6 @@ void DatabaseWeb::GetAllObjects()
         std::stringstream errorMessage;
         errorMessage << "HTTP " << pFetch->status << " (" << pFetch->statusText << ") for " << pFetch->url;
 
-        Log::Error() << "Database request " << requestIndex << ": " << errorMessage.str();
         callbacks.onDatabaseErrorCallback(errorMessage.str());
 
         emscripten_fetch_close(pFetch);

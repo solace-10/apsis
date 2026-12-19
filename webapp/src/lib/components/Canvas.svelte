@@ -1,12 +1,35 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
-	import { moduleLoading, moduleError, setupWasmCallbacks } from '$lib/stores/game';
+	import { onMount } from 'svelte';
+	import { moduleLoading, moduleError, reportFatalError, setupWasmCallbacks } from '$lib/stores/game';
 
 	let canvas: HTMLCanvasElement;
 	let statusText = $state('Downloading...');
 	let showOverlay = $state(true);
 
-	onMount(() => {
+	const UNEXPECTED_ERROR = 'Apsis stopped working. Reload the page to try again.';
+
+	async function hasWebGpu(): Promise<boolean> {
+		const gpu = (navigator as unknown as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
+		// A browser can have WebGPU but no usable adapter, e.g. with hardware acceleration off.
+		return !!(await gpu?.requestAdapter().catch(() => null));
+	}
+
+	onMount(async () => {
+		// Set up before the first await: the listeners below cover load failures from here on.
+		window.addEventListener('error', (e) => {
+			// No error object means nothing threw, e.g. ResizeObserver loop notifications.
+			if (e.error) reportFatalError(UNEXPECTED_ERROR);
+		});
+		// Failing to fetch or instantiate game.wasm, and aborts inside promise callbacks, land here.
+		window.addEventListener('unhandledrejection', () => reportFatalError(UNEXPECTED_ERROR));
+
+		if (!(await hasWebGpu())) {
+			reportFatalError(
+				"Apsis needs WebGPU, which isn't available here. Try the latest Chrome or Edge, and check that hardware acceleration is turned on."
+			);
+			return;
+		}
+
 		// Initialize C++ -> JS callbacks before loading WASM
 		setupWasmCallbacks();
 		// Set up the global Module object that Emscripten expects
@@ -48,12 +71,6 @@
 		// Expose Module globally for Emscripten
 		(window as unknown as { Module: typeof Module }).Module = Module;
 
-		// Handle WebGL context loss
-		canvas.addEventListener('webglcontextlost', (e) => {
-			alert('WebGL context lost. You will need to reload the page.');
-			e.preventDefault();
-		});
-
 		// Prevent context menu on right-click
 		canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -64,24 +81,20 @@
 		const script = document.createElement('script');
 		script.src = '/game.js';
 		script.async = true;
-		script.onerror = () => {
-			moduleError.set('Failed to load game.js');
-			moduleLoading.set(false);
-			showOverlay = false;
-		};
+		script.onerror = () =>
+			reportFatalError("Apsis couldn't load. Check your connection and reload the page.");
 		document.body.appendChild(script);
-
-		window.onerror = () => {
-			Module.setStatus('Exception thrown, see JavaScript console');
-			moduleError.set('Exception thrown, see JavaScript console');
-		};
 	});
 
 </script>
 
 <canvas bind:this={canvas} id="canvas" class="game-canvas" tabindex="-1"></canvas>
 
-{#if showOverlay}
+{#if $moduleError}
+	<div class="overlay error">
+		<p role="alert">{$moduleError}</p>
+	</div>
+{:else if showOverlay}
 	<div class="overlay">
 		<div class="status">{statusText}</div>
 	</div>
@@ -112,6 +125,20 @@
 		background: var(--ground);
 		z-index: 10;
 		pointer-events: none;
+	}
+
+	.overlay.error {
+		pointer-events: auto;
+	}
+
+	.overlay.error p {
+		max-width: 44ch;
+		padding: 16px;
+		font-size: 16px;
+		line-height: 24px;
+		text-align: center;
+		overflow-wrap: anywhere;
+		white-space: pre-line;
 	}
 
 	.status {

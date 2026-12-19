@@ -1,9 +1,17 @@
 #include "game.hpp"
 #include "pandora.hpp"
 
+#if defined(TARGET_PLATFORM_WEB)
+#include "emscripten/web_interop.hpp"
+#endif
+
 int main()
 {
     using namespace WingsOfSteel;
+
+#if defined(TARGET_PLATFORM_WEB)
+    WebInterop::RegisterFatalErrorLogTarget();
+#endif
 
     WindowSettings windowSettings;
     windowSettings.SetSize(1440, 900);
