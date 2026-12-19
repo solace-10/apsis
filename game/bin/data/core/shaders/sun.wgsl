@@ -26,7 +26,7 @@ struct VertexOutput
     @location(1) visibility: f32
 };
 
-@group(0) @binding(0) var<uniform> uGlobalUniforms: GlobalUniforms;
+#include "/shaders/pandora/globals.wgsl"
 
 // How far in front of the camera the quad sits.
 //
