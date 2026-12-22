@@ -76,8 +76,7 @@ npm run build        # Production build
 ```
 
 ### Native web UI (CEF)
-Native builds show the same webapp as web, rendered off-screen by CEF (`pandora/src/ui/cef/`, CMake
-option `PANDORA_WEB_UI`, on by default for native; `-DPANDORA_WEB_UI=OFF` builds without it).
+Native builds show the same webapp as web, rendered off-screen by CEF (`pandora/src/ui/cef/`).
 - Run `npm run build` in `webapp/` before a native build: the build copies `webapp/build` into
   `game/bin/ui`, and the game runs without its UI if there is none.
 - The CEF distribution (~1 GB unpacked) is downloaded once into `$PANDORA_DEPS_CACHE/cef/`.

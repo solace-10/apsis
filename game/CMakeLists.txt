@@ -101,14 +101,12 @@ if(TARGET_PLATFORM_NATIVE)
     # The web UI: CEF and its helper next to the game, and the webapp's static build in bin/ui. The
     # webapp isn't built here (that needs Node): run `npm run build` in webapp/ first, or the game
     # runs without its UI.
-    if(PANDORA_WEB_UI)
-        pandora_deploy_web_ui(game "${CMAKE_CURRENT_LIST_DIR}/bin")
-        # Runs on every build, as it can't see when the webapp was rebuilt. It's a few MB.
-        add_custom_target(copy_web_ui
-            COMMAND ${CMAKE_COMMAND} -DSOURCE=${CMAKE_SOURCE_DIR}/webapp/build -DDESTINATION=${CMAKE_CURRENT_LIST_DIR}/bin/ui -P ${CMAKE_CURRENT_LIST_DIR}/cmake/CopyWebUI.cmake
-        )
-        add_dependencies(game copy_web_ui)
-    endif()
+    pandora_deploy_web_ui(game "${CMAKE_CURRENT_LIST_DIR}/bin")
+    # Runs on every build, as it can't see when the webapp was rebuilt. It's a few MB.
+    add_custom_target(copy_web_ui
+        COMMAND ${CMAKE_COMMAND} -DSOURCE=${CMAKE_SOURCE_DIR}/webapp/build -DDESTINATION=${CMAKE_CURRENT_LIST_DIR}/bin/ui -P ${CMAKE_CURRENT_LIST_DIR}/cmake/CopyWebUI.cmake
+    )
+    add_dependencies(game copy_web_ui)
 elseif(TARGET_PLATFORM_WEB)
     target_link_options(game PRIVATE
         "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/src/emscripten/shell.html"

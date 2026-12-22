@@ -32,12 +32,6 @@ else()
     )
 endif()
 
-# Native builds show the same web UI as the web build, rendered by CEF (pandora/src/ui/cef/).
-# A default, so -DPANDORA_WEB_UI=OFF still builds without it.
-if(TARGET_PLATFORM_NATIVE)
-    set(PANDORA_WEB_UI ON CACHE BOOL "Render the game's web UI in native builds, with CEF.")
-endif()
-
 add_subdirectory("pandora")
 
 # The presets configure with -Wno-dev/-Wno-deprecated so that pandora's vendored dependencies stop
