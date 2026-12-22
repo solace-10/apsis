@@ -7,7 +7,9 @@
 
 #include "input/input_system.hpp"
 #include "pandora.hpp"
+#include "imgui/imgui.hpp"
 #include "render/window.hpp"
+#include "ui/cef/web_ui.hpp"
 
 namespace WingsOfSteel::Private
 {
@@ -28,6 +30,7 @@ InputSystemNative::~InputSystemNative()
     glfwSetCursorPosCallback(pWindow, nullptr);
     glfwSetScrollCallback(pWindow, nullptr);
     glfwSetCursorEnterCallback(pWindow, nullptr);
+    glfwSetCharCallback(pWindow, nullptr);
 }
 
 void InputSystemNative::Initialize()
@@ -61,6 +64,14 @@ void InputSystemNative::Initialize()
     glfwSetCursorEnterCallback(pWindow, [](GLFWwindow* pWindow, int entered) {
         // Note: GLFW only triggers this event if IsCursorLocked() is false.
         GetInputSystem()->HandleCursorEnterEvent(entered == GLFW_TRUE);
+    });
+
+    // Text typed into the web UI. Installed before ImGui's, which chains to it.
+    glfwSetCharCallback(pWindow, [](GLFWwindow* pWindow, unsigned int codepoint) {
+        if (GetWebUI() && !ImGui::GetIO().WantCaptureKeyboard)
+        {
+            GetWebUI()->HandleChar(codepoint);
+        }
     });
 
     // If possible, get the positions based on the raw motion, which is not affected by OS-level

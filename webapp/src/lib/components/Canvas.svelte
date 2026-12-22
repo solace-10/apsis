@@ -1,14 +1,23 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import { moduleLoading, moduleError, setupWasmCallbacks } from '$lib/stores/game';
+	import { isNative } from '$pandora/pandora-bridge';
 
-	let canvas: HTMLCanvasElement;
+	let canvas = $state() as HTMLCanvasElement;
 	let statusText = $state('Downloading...');
-	let showOverlay = $state(true);
+	// Inside the native game (CEF), the game draws itself behind the page: no canvas, no game.js.
+	let showOverlay = $state(!isNative);
 
 	onMount(() => {
 		// Initialize C++ -> JS callbacks before loading WASM
 		setupWasmCallbacks();
+
+		if (isNative) {
+			// Transparent, so that the game shows through wherever there's no panel.
+			document.documentElement.style.setProperty('--ground', 'transparent');
+			moduleLoading.set(false);
+			return;
+		}
 		// Set up the global Module object that Emscripten expects
 		const Module = {
 			print(...args: unknown[]) {
@@ -79,7 +88,9 @@
 
 </script>
 
-<canvas bind:this={canvas} id="canvas" class="game-canvas" tabindex="-1"></canvas>
+{#if !isNative}
+	<canvas bind:this={canvas} id="canvas" class="game-canvas" tabindex="-1"></canvas>
+{/if}
 
 {#if showOverlay}
 	<div class="overlay">

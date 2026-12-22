@@ -19,3 +19,16 @@ compile_commands.json
 webapp/build/
 webapp/static/game.js
 webapp/static/game.wasm
+# The native web UI (CEF and the webapp build), deployed by the native build.
+game/bin/ui/
+game/bin/locales/
+game/bin/*.so
+game/bin/*.so.*
+game/bin/*.dll
+game/bin/*.pak
+game/bin/*.bin
+game/bin/*.dat
+game/bin/*.json
+game/bin/cef_credits.html
+game/bin/cef_log.txt
+game/bin/pandora_cef_helper*

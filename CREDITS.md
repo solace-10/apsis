@@ -25,6 +25,18 @@ the colour map above.
   and imagery data.
 - **Licence**: CC BY 4.0 (Attribution 4.0 International).
 
+## Libraries
+
+### Chromium Embedded Framework (native builds)
+
+Renders the web UI in native builds (`pandora/src/ui/cef/`).
+
+- **Source**: <https://bitbucket.org/chromiumembedded/cef>, prebuilt minimal distribution from
+  <https://cef-builds.spotifycdn.com/>.
+- **Licence**: BSD 3-clause, plus the licences of Chromium and its dependencies. They are listed
+  in `cef_credits.html`, which the native build copies next to the executable and which ships
+  with it.
+
 ## Algorithms
 
 ### game/src/space/sgp4.{hpp,cpp}
