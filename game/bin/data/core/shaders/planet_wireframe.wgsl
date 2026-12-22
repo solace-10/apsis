@@ -10,7 +10,7 @@ struct VertexOutput
     @location(0) barycentric: vec3f
 };
 
-@group(0) @binding(0) var<uniform> uGlobalUniforms: GlobalUniforms;
+#include "/shaders/pandora/globals.wgsl"
 
 @vertex fn vertexMain(in: VertexInput) -> VertexOutput
 {

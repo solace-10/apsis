@@ -46,12 +46,13 @@ add_executable(tests
     space/sgp4_step_tests.cpp
     space/sgp4_tests.cpp
     test_main.cpp
+    ui/ui_bridge_tests.cpp
 )
 
 target_include_directories(tests PRIVATE ${CMAKE_CURRENT_LIST_DIR})
 
-# Absolute paths rather than relative ones: catch_discover_tests runs each case with its
-# working directory at the binary's, so nothing relative to this list file would resolve.
+# Absolute paths rather than relative ones: catch_discover_tests runs each case from game/bin,
+# so nothing relative to this list file would resolve.
 # The shader path deliberately points at the tree the game ships from, so that the tests
 # compile the very file that runs in the application rather than a copy of it.
 target_compile_definitions(tests PRIVATE
@@ -69,4 +70,7 @@ target_link_libraries(tests PRIVATE
 # PANDORA_ASSERT calls psnip_trap() and exits the process (see pandora/src/core/assert.hpp), which
 # Catch2 cannot catch - so without this, one tripped assertion would take the entire run down with
 # it and report nothing. Per-case registration confines the damage to the case that caused it.
-catch_discover_tests(tests)
+#
+# Run from game/bin like the game, because the VFS that shader #includes are read through looks for
+# data/core relative to the working directory.
+catch_discover_tests(tests WORKING_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}/../bin")

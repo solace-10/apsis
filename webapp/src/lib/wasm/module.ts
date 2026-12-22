@@ -3,78 +3,7 @@
  * Replace mock implementations with real embind calls when C++ bindings are ready.
  */
 
-import type {
-	SpaceObject,
-	SpaceObjectGroup,
-	OverlayState,
-	ApsisModule,
-	SpaceObjectInterop
-} from './types';
-import { fromInterop } from './types';
-
-/**
- * Callback type for space object selection.
- */
-export type SpaceObjectCallback = (object: SpaceObject | null) => void;
-export type GroupFiltersCallback = (groups: SpaceObjectGroup[]) => void;
-
-// Callbacks registered by the app
-let onSelectionChange: SpaceObjectCallback | null = null;
-let onObjectUpdate: SpaceObjectCallback | null = null;
-let onGroupFiltersChange: GroupFiltersCallback | null = null;
-
-/**
- * Register callbacks for space object updates from C++.
- */
-export function registerCallbacks(
-	onSelected: SpaceObjectCallback,
-	onUpdated: SpaceObjectCallback,
-	onGroupFilters?: GroupFiltersCallback
-): void {
-	onSelectionChange = onSelected;
-	onObjectUpdate = onUpdated;
-	onGroupFiltersChange = onGroupFilters ?? null;
-}
-
-/**
- * Initialize the global apsisCallbacks object that C++ will call into.
- * Must be called before WASM module loads.
- */
-export function initializeCallbacks(): void {
-	interface ApsisCallbacks {
-		onSpaceObjectSelected: (interop: SpaceObjectInterop) => void;
-		onSpaceObjectDeselected: () => void;
-		onSpaceObjectUpdated: (interop: SpaceObjectInterop) => void;
-		onGroupFiltersChanged: (groups: SpaceObjectGroup[]) => void;
-	}
-
-	const callbacks: ApsisCallbacks = {
-		onSpaceObjectSelected: (interop: SpaceObjectInterop) => {
-			const spaceObject = fromInterop(interop);
-			if (onSelectionChange) {
-				onSelectionChange(spaceObject);
-			}
-		},
-		onSpaceObjectDeselected: () => {
-			if (onSelectionChange) {
-				onSelectionChange(null);
-			}
-		},
-		onSpaceObjectUpdated: (interop: SpaceObjectInterop) => {
-			const spaceObject = fromInterop(interop);
-			if (onObjectUpdate) {
-				onObjectUpdate(spaceObject);
-			}
-		},
-		onGroupFiltersChanged: (groups: SpaceObjectGroup[]) => {
-			if (onGroupFiltersChange) {
-				onGroupFiltersChange(groups);
-			}
-		}
-	};
-
-	(window as unknown as { apsisCallbacks: ApsisCallbacks }).apsisCallbacks = callbacks;
-}
+import type { OverlayState, ApsisModule } from './types';
 
 let overlayState: OverlayState = {
 	grid: false,
@@ -133,18 +62,6 @@ export function onStateChange(callback: StateChangeCallback): () => void {
 			stateChangeCallbacks.splice(index, 1);
 		}
 	};
-}
-
-/**
- * Call the C++ SetGroupFilterEnabled binding via emscripten.
- */
-export function callSetGroupFilterEnabled(groupId: string, enabled: boolean): void {
-	const wasmModule = (window as Record<string, unknown>).Module as
-		| { setGroupFilterEnabled?: (groupId: string, enabled: boolean) => void }
-		| undefined;
-	if (wasmModule?.setGroupFilterEnabled) {
-		wasmModule.setGroupFilterEnabled(groupId, enabled);
-	}
 }
 
 /**

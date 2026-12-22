@@ -42,7 +42,7 @@ void SectorRenderPass::Execute(wgpu::CommandEncoder& encoder)
     };
 
     wgpu::RenderPassEncoder renderPass = encoder.BeginRenderPass(&renderpass);
-    GetRenderSystem()->UpdateGlobalUniforms(renderPass);
+    GetRenderSystem()->BindGlobalUniforms(renderPass);
 
     Scene* pScene = GetActiveScene();
     if (pScene)

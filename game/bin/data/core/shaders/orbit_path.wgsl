@@ -21,7 +21,7 @@ struct OrbitPathUniforms
     pointCount: u32,
 }
 
-@group(0) @binding(0) var<uniform> uGlobalUniforms: GlobalUniforms;
+#include "/shaders/pandora/globals.wgsl"
 @group(1) @binding(0) var<storage, read> uPoints: array<OrbitPathPoint>;
 @group(1) @binding(1) var<uniform> uOrbitPath: OrbitPathUniforms;
 

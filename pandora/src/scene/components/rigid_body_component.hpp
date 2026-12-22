@@ -40,6 +40,8 @@ REGISTER_COMPONENT(RigidBodyComponent, "rigid_body")
 class RigidBodyComponent : public CollisionComponent
 {
 public:
+    friend class PhysicsSimulationSystem; // For the collision filter, which belongs to the body's place in its world.
+
     RigidBodyComponent() = default;
     ~RigidBodyComponent();
 
@@ -81,6 +83,16 @@ public:
     // for content that isn't loaded from a prefab (e.g. the procedurally generated landscape).
     void CreateStatic(CollisionShapeSharedPtr pShape, const glm::mat4x4& worldTransform);
 
+    // Builds a dynamic rigid body from a programmatically created collision shape (e.g. a ship assembled
+    // from parts at runtime). The shape's origin is the body's centre of mass, so offset its children
+    // accordingly. Damping and linear / angular factors can be set afterwards.
+    void CreateDynamic(CollisionShapeSharedPtr pShape, const glm::mat4x4& worldTransform, int32_t mass);
+
+    // Updates a dynamic body after its shape's children have changed (e.g. a ship which lost a part).
+    // centreOfMassShift is how far the centre of mass moved, in the body's local space: the body's origin
+    // moves there, so the caller must move the shape's children by the opposite amount first.
+    void UpdateMass(int32_t mass, const glm::vec3& centreOfMassShift);
+
     void SetOwner(EntitySharedPtr pOwner);
     EntityWeakPtr GetOwner() { return m_pOwner; }
     
@@ -102,6 +114,13 @@ private:
     glm::vec3 m_AngularFactor{ 1.0f, 1.0f, 1.0f };
     glm::mat3x3 m_InvInertiaTensorWorld{ 1.0f };
     std::unique_ptr<EntityUserData> m_pUserData;
+
+    struct CollisionFilter
+    {
+        int group;
+        int mask;
+    };
+    std::optional<CollisionFilter> m_CollisionFilter; // Without one, Bullet picks a group from the motion type.
 };
 
 } // namespace WingsOfSteel

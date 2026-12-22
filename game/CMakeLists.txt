@@ -34,9 +34,7 @@ add_executable(game src/main.cpp)
 # This is not an optimisation detail, it is a correctness one. A static library only yields the
 # objects needed to resolve undefined symbols, so a translation unit whose entire purpose is a
 # static initialiser gets dropped - and it fails silently, because nothing was ever named.
-# src/emscripten/bindings.cpp is precisely that: nothing outside it references its symbols, so
-# without this the EMSCRIPTEN_BINDINGS block vanishes and the webapp quietly loses
-# setGroupFilterEnabled (module.ts guards on its presence, so there is not even an error).
+# REGISTER_COMPONENT registrars and EMSCRIPTEN_BINDINGS blocks are both static initialisers.
 #
 # The tests link game_lib normally, so they stay lean and pull in only what they touch.
 target_link_libraries(game PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,game_lib>")
@@ -48,7 +46,6 @@ if(TARGET_PLATFORM_NATIVE)
 elseif(TARGET_PLATFORM_WEB)
     target_link_options(game PRIVATE
         "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/src/emscripten/shell.html"
-        "--bind" # Support for embind so we can interact with the frontend.
     )
 
     # Generate asset manifest using forge tool

@@ -87,7 +87,8 @@ a second list of which sources are testable. `game/tests/NOTES.md` records behav
 deliberately pin, and the known gaps.
 
 Note that `game` links `game_lib` with `WHOLE_ARCHIVE`: a translation unit that exists only for a
-static initialiser (`src/emscripten/bindings.cpp`) is otherwise dropped by the linker, silently.
+static initialiser (a `REGISTER_COMPONENT` registrar, an `EMSCRIPTEN_BINDINGS` block) is otherwise
+dropped by the linker, silently.
 
 Not everything is covered — building successfully and running the application is still the check
 for rendering and engine-entangled changes.

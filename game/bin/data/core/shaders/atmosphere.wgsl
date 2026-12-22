@@ -42,7 +42,7 @@ struct AtmosphereUniforms
     _padding1: f32
 };
 
-@group(0) @binding(0) var<uniform> uGlobalUniforms: GlobalUniforms;
+#include "/shaders/pandora/globals.wgsl"
 @group(1) @binding(0) var<uniform> uAtmosphere: AtmosphereUniforms;
 
 // Fades scattering out across the terminator. Off, and superseded by the shadow

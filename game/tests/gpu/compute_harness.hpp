@@ -38,7 +38,7 @@ public:
     bool IsAvailable() const { return m_Device != nullptr; }
     const std::string& GetUnavailableReason() const { return m_UnavailableReason; }
 
-    // Compiles a .wgsl file the way the engine does, prelude and all, so that a shader
+    // Compiles a .wgsl file the way the engine does, includes expanded, so that a shader
     // which builds here builds in the application too. Throws with the compiler's own
     // messages, at the file's line numbers, if it does not.
     wgpu::ShaderModule CompileFromFile(const std::filesystem::path& path);
