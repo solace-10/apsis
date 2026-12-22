@@ -75,6 +75,16 @@ npm run dev          # Development server
 npm run build        # Production build
 ```
 
+### Native web UI (CEF)
+Native builds show the same webapp as web, rendered off-screen by CEF (`pandora/src/ui/cef/`, CMake
+option `PANDORA_WEB_UI`, on by default for native; `-DPANDORA_WEB_UI=OFF` builds without it).
+- Run `npm run build` in `webapp/` before a native build: the build copies `webapp/build` into
+  `game/bin/ui`, and the game runs without its UI if there is none.
+- The CEF distribution (~1 GB unpacked) is downloaded once into `$PANDORA_DEPS_CACHE/cef/`.
+- Hot reload: `npm run dev`, then run the game with `PANDORA_WEB_UI_URL=http://localhost:6173/`.
+- Debug builds expose devtools on port 9222 (`chrome://inspect` in Chrome). CEF logs to
+  `game/bin/cef_log.txt`.
+
 ## Testing
 
 Catch2 + CTest, native-only. Run with `./scripts/test.sh` (accepts ctest arguments, e.g.
