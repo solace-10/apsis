@@ -32,4 +32,9 @@ void Database::GetAllObjects(OnAllObjectsReceivedCallback onAllObjectsReceivedCa
     m_pImpl->GetAllObjects();
 }
 
+void Database::Update()
+{
+    m_pImpl->Update();
+}
+
 } // namespace WingsOfSteel

@@ -15,6 +15,7 @@ public:
     virtual ~DatabaseImpl() {}
 
     virtual void GetAllObjects() = 0;
+    virtual void Update() {}
 
 protected:
     Database& m_Parent;

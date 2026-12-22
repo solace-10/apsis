@@ -119,6 +119,8 @@ void Sector::Update(float delta)
 {
     Scene::Update(delta);
 
+    m_pDatabase->Update();
+
     if (m_ShowGrid)
     {
         // Grid scaled for planetary viewing (kilometers): 200,000 km extent, 10,000 km spacing
