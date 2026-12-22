@@ -33,7 +33,7 @@ void GameUIRenderPass::Execute(wgpu::CommandEncoder& encoder)
     };
 
     wgpu::RenderPassEncoder renderPass = encoder.BeginRenderPass(&renderPassDescriptor);
-    GetRenderSystem()->UpdateGlobalUniforms(renderPass);
+    GetRenderSystem()->BindGlobalUniforms(renderPass);
 
     if (Game::Get()->GetSector())
     {

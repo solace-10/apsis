@@ -3,12 +3,20 @@
 #include <array>
 #include <cstring>
 #include <fstream>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 
 #include <magic_enum.hpp>
 
 #include <render/shader_preprocessor.hpp>
+#include <vfs/vfs.hpp>
+
+namespace WingsOfSteel
+{
+// Defined in pandora.cpp. Normally created by Initialize(), which needs a window.
+extern std::unique_ptr<VFS> g_pVFS;
+} // namespace WingsOfSteel
 
 namespace WingsOfSteel::Test
 {
@@ -152,14 +160,23 @@ void ComputeHarness::ThrowOnDeviceError(const char* pWhat)
 
 wgpu::ShaderModule ComputeHarness::CompileFromFile(const std::filesystem::path& path)
 {
-    // The same prelude the engine prepends, taken from the engine rather than restated, so
-    // that a shader relying on something the prelude declares cannot compile in one place
-    // and not the other.
-    ShaderPreprocessor::Initialize();
-    const std::string source = ShaderPreprocessor::Execute(ReadFile(path));
+    if (!g_pVFS)
+    {
+        g_pVFS = std::make_unique<VFS>();
+    }
+
+    // Native VFS reads are synchronous, so the callback has run by the time Execute returns.
+    ShaderPreprocessorResult preprocessed;
+    ShaderPreprocessor::Execute(path.string(), ReadFile(path), [&preprocessed](const ShaderPreprocessorResult& result) {
+        preprocessed = result;
+    });
+    if (!preprocessed.errors.empty())
+    {
+        throw std::runtime_error("Failed to preprocess " + path.string() + ": " + preprocessed.errors.front().GetMessage());
+    }
 
     wgpu::ShaderSourceWGSL wgslDescriptor{};
-    wgslDescriptor.code = source.c_str();
+    wgslDescriptor.code = preprocessed.code.c_str();
 
     const std::string label = path.filename().string();
     wgpu::ShaderModuleDescriptor shaderModuleDescriptor{
@@ -185,22 +202,21 @@ wgpu::ShaderModule ComputeHarness::CompileFromFile(const std::filesystem::path& 
         return shaderModule;
     }
 
-    // Line numbers come back counting the prelude, so they are put back into the file's own
-    // terms the way the shader editor does - an error reported against a line the file does
-    // not have is worse than no line number at all.
+    // Line numbers count the expanded source, so they are mapped back to the file they came from.
     std::ostringstream errors;
     errors << "Failed to compile " << path.string() << ":";
 
     bool infoDone = false;
     shaderModule.GetCompilationInfo(
         wgpu::CallbackMode::AllowProcessEvents,
-        [&errors, &infoDone](wgpu::CompilationInfoRequestStatus status, const wgpu::CompilationInfo* pCompilationInfo) {
+        [&errors, &infoDone, &preprocessed](wgpu::CompilationInfoRequestStatus status, const wgpu::CompilationInfo* pCompilationInfo) {
             if (status == wgpu::CompilationInfoRequestStatus::Success)
             {
                 for (size_t i = 0; i < pCompilationInfo->messageCount; i++)
                 {
                     const wgpu::CompilationMessage& message = pCompilationInfo->messages[i];
-                    errors << "\n  line " << ShaderPreprocessor::ResolveLineNumber(static_cast<uint32_t>(message.lineNum))
+                    const ShaderSourceLine line = preprocessed.sourceMap.Resolve(static_cast<uint32_t>(message.lineNum));
+                    errors << "\n  " << line.path << ":" << line.line
                            << ": " << std::string_view(message.message);
                 }
             }

@@ -13,7 +13,7 @@ struct VertexOutput
     @location(2) worldPos: vec3f
 };
 
-@group(0) @binding(0) var<uniform> uGlobalUniforms: GlobalUniforms;
+#include "/shaders/pandora/globals.wgsl"
 
 @group(1) @binding(0) var textureSampler: sampler;
 @group(1) @binding(1) var colorTexture: texture_2d<f32>;
