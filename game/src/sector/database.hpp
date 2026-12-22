@@ -36,6 +36,9 @@ public:
 
     void GetAllObjects(OnAllObjectsReceivedCallback onAllObjectsReceivedCallback, OnDatabaseErrorCallback onDatabaseErrorCallback);
 
+    // Advances pending requests and fires their callbacks. Call once per frame, from the main thread.
+    void Update();
+
 private:
     friend class Private::DatabaseImpl;
     friend class Private::DatabaseNative;
