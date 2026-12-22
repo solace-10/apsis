@@ -13,6 +13,7 @@ game/bin/imgui.ini
 game/bin/log.txt
 game/bin/manifest.json
 game/bin/data/core/textures/
+game/bin/data/core/*/pandora/
 compile_commands.json
 *.blend?
 webapp/build/
