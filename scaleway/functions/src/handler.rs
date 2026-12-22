@@ -34,6 +34,7 @@ struct ObjectEntry {
     arg_of_pericenter: f64,
     mean_anomaly: f64,
     bstar: f64,
+    object_type: String,
 }
 
 #[derive(Serialize, sqlx::FromRow)]
@@ -136,7 +137,8 @@ async fn get_all_objects(conn: &mut sqlx::PgConnection) -> Result<Vec<ObjectEntr
             raan,
             arg_of_pericenter,
             mean_anomaly,
-            bstar
+            bstar,
+            COALESCE(object_type, 'UNKNOWN') AS object_type
         FROM public.objects",
     )
     .fetch_all(conn)

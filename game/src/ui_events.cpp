@@ -31,6 +31,7 @@ namespace
             { "objectName", metadata.GetObjectName() },
             { "objectId", metadata.GetObjectId() },
             { "noradCatalogueId", metadata.GetNoradCatalogueId() },
+            { "objectType", metadata.GetObjectType() },
             { "eccentricity", orbitalElements.GetEccentricity() },
             { "inclination", orbitalElements.GetInclination() },
             { "rightAscensionOfAscendingNode", orbitalElements.GetRightAscensionOfAscendingNode() },
