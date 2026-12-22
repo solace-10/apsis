@@ -17,10 +17,7 @@
 #include "render/sector_render_pass.hpp"
 #include "sector/sector.hpp"
 #include "systems/planet_render_system.hpp"
-
-#if defined(TARGET_PLATFORM_WEB)
-#include "emscripten/web_interop.hpp"
-#endif
+#include "ui_events.hpp"
 
 namespace WingsOfSteel
 {
@@ -44,9 +41,7 @@ void Game::Initialize()
 {
     g_pGame = this;
 
-#if defined(TARGET_PLATFORM_WEB)
-    m_pWebInterop = std::make_unique<WebInterop>();
-#endif
+    UIEvents::Initialize();
 
     RenderSystem* pRenderSystem = GetRenderSystem();
     pRenderSystem->ClearPasses();
@@ -72,9 +67,6 @@ void Game::Update(float delta)
 
 void Game::Shutdown()
 {
-#if defined(TARGET_PLATFORM_WEB)
-    m_pWebInterop.reset();
-#endif
 }
 
 // Called from ImGuiSystem::Update() to draw any menus in the menu bar.

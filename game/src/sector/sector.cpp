@@ -37,10 +37,7 @@
 #include "systems/space_object_picking_system.hpp"
 #include "systems/space_object_render_system.hpp"
 #include "systems/sun_system.hpp"
-
-#if defined(TARGET_PLATFORM_WEB)
-#include "emscripten/web_interop.hpp"
-#endif
+#include "ui_events.hpp"
 
 namespace WingsOfSteel
 {
@@ -130,21 +127,16 @@ void Sector::Update(float delta)
 
     DrawCameraDebugUI();
 
-#if defined(TARGET_PLATFORM_WEB)
-    if (EntitySharedPtr pSelected = m_pSelectedSpaceObject.lock())
+    if (EntitySharedPtr pSelected = m_pSelectedSpaceObject.lock(); pSelected && !pSelected->HasComponent<PropagationPendingComponent>())
     {
-        if (WebInterop* pWebInterop = WebInterop::GetInstance(); pWebInterop && !pSelected->HasComponent<PropagationPendingComponent>())
+        if (m_SelectionNotificationPending)
         {
-            if (m_SelectionNotificationPending)
-            {
-                m_SelectionNotificationPending = false;
-                pWebInterop->NotifySpaceObjectSelected(pSelected);
-            }
-
-            pWebInterop->NotifySpaceObjectUpdated(pSelected);
+            m_SelectionNotificationPending = false;
+            UIEvents::NotifySpaceObjectSelected(pSelected);
         }
+
+        UIEvents::NotifySpaceObjectUpdated(pSelected);
     }
-#endif
 }
 
 void Sector::InitializeDatabase()
@@ -296,12 +288,7 @@ void Sector::InitializeSpaceObjects(const Json::Data& objectsData, const Json::D
 
     InitializeOtherGroupFilter();
 
-#if defined(TARGET_PLATFORM_WEB)
-    if (WebInterop* pWebInterop = WebInterop::GetInstance())
-    {
-        pWebInterop->NotifyGroupFiltersChanged(m_pGroupFilters.get());
-    }
-#endif
+    UIEvents::NotifyGroupFiltersChanged(m_pGroupFilters.get());
 
     SpaceObjectRenderSystem* pSpaceObjectSystem = GetSystem<SpaceObjectRenderSystem>();
     if (pSpaceObjectSystem)
@@ -402,25 +389,20 @@ void Sector::SetSelectedSpaceObject(EntitySharedPtr pEntity)
 {
     m_pSelectedSpaceObject = pEntity;
 
-#if defined(TARGET_PLATFORM_WEB)
     m_SelectionNotificationPending = false;
 
-    if (WebInterop* pWebInterop = WebInterop::GetInstance())
+    if (!pEntity)
     {
-        if (!pEntity)
-        {
-            pWebInterop->NotifySpaceObjectDeselected();
-        }
-        else if (pEntity->HasComponent<PropagationPendingComponent>())
-        {
-            m_SelectionNotificationPending = true;
-        }
-        else
-        {
-            pWebInterop->NotifySpaceObjectSelected(pEntity);
-        }
+        UIEvents::NotifySpaceObjectDeselected();
     }
-#endif
+    else if (pEntity->HasComponent<PropagationPendingComponent>())
+    {
+        m_SelectionNotificationPending = true;
+    }
+    else
+    {
+        UIEvents::NotifySpaceObjectSelected(pEntity);
+    }
 }
 
 EntitySharedPtr Sector::GetEntityByNoradId(uint32_t noradId) const
