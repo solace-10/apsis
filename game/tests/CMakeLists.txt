@@ -46,6 +46,7 @@ add_executable(tests
     space/sgp4_step_tests.cpp
     space/sgp4_tests.cpp
     test_main.cpp
+    ui/ui_bridge_tests.cpp
 )
 
 target_include_directories(tests PRIVATE ${CMAKE_CURRENT_LIST_DIR})

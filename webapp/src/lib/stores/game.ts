@@ -4,15 +4,16 @@
  */
 
 import { writable, derived, type Readable } from 'svelte/store';
-import type { SpaceObject, SpaceObjectGroup, OverlayState, ApsisModule } from '$lib/wasm/types';
-import {
-	getModule,
-	onStateChange,
-	loadModule,
-	registerCallbacks,
-	initializeCallbacks,
-	callSetGroupFilterEnabled
-} from '$lib/wasm/module';
+import { pandora } from '$pandora/pandora-bridge';
+import type {
+	SpaceObject,
+	SpaceObjectGroup,
+	SpaceObjectInterop,
+	OverlayState,
+	ApsisModule
+} from '$lib/wasm/types';
+import { fromInterop } from '$lib/wasm/types';
+import { getModule, onStateChange, loadModule } from '$lib/wasm/module';
 
 // Module instance store
 const moduleStore = writable<ApsisModule | null>(null);
@@ -37,29 +38,21 @@ export const moduleLoading = writable<boolean>(true);
 export const moduleError = writable<string | null>(null);
 
 /**
- * Update groups store from C++ interop data.
- */
-export function setGroupsFromInterop(groups: SpaceObjectGroup[]): void {
-	groupsStore.set(groups);
-}
-
-/**
- * Set up C++ -> JS callbacks for space object updates.
- * Must be called before WASM module loads.
+ * Subscribe to the game's UI events (game/src/ui_events.cpp).
  */
 export function setupWasmCallbacks(): void {
-	registerCallbacks(
-		(object: SpaceObject | null) => {
-			selectedObjectStore.set(object);
-		},
-		(object: SpaceObject | null) => {
-			selectedObjectStore.set(object);
-		},
-		(groups: SpaceObjectGroup[]) => {
-			setGroupsFromInterop(groups);
-		}
+	pandora.on<SpaceObjectInterop>('spaceObjectSelected', (interop) =>
+		selectedObjectStore.set(fromInterop(interop))
 	);
-	initializeCallbacks();
+	pandora.on<SpaceObjectInterop>('spaceObjectUpdated', (interop) =>
+		selectedObjectStore.set(fromInterop(interop))
+	);
+	pandora.on('spaceObjectDeselected', () => selectedObjectStore.set(null));
+	pandora.on<SpaceObjectGroup[]>('groupFiltersChanged', (groups) => groupsStore.set(groups));
+}
+
+function setGroupFilterEnabled(groupId: string, enabled: boolean): void {
+	pandora.call('setGroupFilterEnabled', { groupId, enabled });
 }
 
 /**
@@ -133,14 +126,14 @@ export function toggleGroupVisibility(groupId: string): void {
 			currentVisible = group.visible;
 		}
 	})();
-	callSetGroupFilterEnabled(groupId, !currentVisible);
+	setGroupFilterEnabled(groupId, !currentVisible);
 }
 
 /**
  * Set visibility of an object group.
  */
 export function setGroupVisibility(groupId: string, visible: boolean): void {
-	callSetGroupFilterEnabled(groupId, visible);
+	setGroupFilterEnabled(groupId, visible);
 }
 
 /**

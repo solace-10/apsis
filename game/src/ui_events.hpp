@@ -1,9 +1,5 @@
 #pragma once
 
-#if defined(TARGET_PLATFORM_WEB)
-
-#include <string>
-
 #include <core/smart_ptr.hpp>
 
 namespace WingsOfSteel
@@ -12,25 +8,19 @@ namespace WingsOfSteel
 DECLARE_SMART_PTR(Entity);
 class GroupFilters;
 
-class WebInterop
+// Apsis's messages to and from the web UI, over Pandora's UIBridge.
+// Event names must match webapp/src/lib/stores/game.ts.
+namespace UIEvents
 {
-public:
-    WebInterop();
-    ~WebInterop();
 
-    static WebInterop* GetInstance();
+    // Registers the handlers for calls from the UI.
+    void Initialize();
 
     void NotifySpaceObjectSelected(EntitySharedPtr pEntity);
     void NotifySpaceObjectDeselected();
     void NotifySpaceObjectUpdated(EntitySharedPtr pEntity);
     void NotifyGroupFiltersChanged(GroupFilters* pGroupFilters);
 
-    static void SetGroupFilterEnabled(const std::string& groupId, bool enabled);
-
-private:
-    static WebInterop* s_pInstance;
-};
+} // namespace UIEvents
 
 } // namespace WingsOfSteel
-
-#endif // TARGET_PLATFORM_WEB
