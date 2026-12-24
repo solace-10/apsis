@@ -77,8 +77,10 @@ npm run build        # Production build
 
 ### Native web UI (CEF)
 Native builds show the same webapp as web, rendered off-screen by CEF (`pandora/src/ui/cef/`).
-- Run `npm run build` in `webapp/` before a native build: the build copies `webapp/build` into
-  `game/bin/ui`, and the game runs without its UI if there is none.
+- Native builds build the webapp and copy it into `game/bin/ui` (`pandora_build_web_ui()` in
+  `pandora/cmake/shared/WebUI.cmake`). They run `npm ci` and `npm run build` only when something the UI
+  is built from has changed. If the UI doesn't build, neither does the game. Without Node.js and npm on
+  the `PATH`, the build warns and carries on, and the UI is missing or out of date.
 - The CEF distribution (~1 GB unpacked) is downloaded once into `$PANDORA_DEPS_CACHE/cef/`.
 - Hot reload: `npm run dev`, then run the game with `PANDORA_WEB_UI_URL=http://localhost:6173/`.
 - Debug builds expose devtools on port 9222 (`chrome://inspect` in Chrome). CEF logs to
