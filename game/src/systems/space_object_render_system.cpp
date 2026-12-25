@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cmath>
@@ -437,11 +438,17 @@ void SpaceObjectRenderSystem::GenerateSpaceObjectGroups()
         // As the groupId starts at 0 and increments monotonically, it can be used as the index for m_LabelGroups.
         m_LabelGroups.push_back(std::vector<entt::entity>());
 
-        Log::Info() << "Generating space object group " << groupId << " with " << group.second.size() << " objects.";
+        // The group is shown as a single label, carried by its primary element. The lowest NORAD ID
+        // is the oldest object, which is the station itself rather than whatever is docked to it
+        // (e.g. ISS (ZARYA) rather than a Soyuz or a Dragon).
+        const entt::entity primaryEntityHandle = *std::min_element(group.second.begin(), group.second.end(), [&registry](entt::entity a, entt::entity b) {
+            return registry.get<MetadataComponent>(a).GetNoradCatalogueId() < registry.get<MetadataComponent>(b).GetNoradCatalogueId();
+        });
+
+        Log::Info() << "Generating space object group " << groupId << " with " << group.second.size() << " objects, labelled as " << registry.get<MetadataComponent>(primaryEntityHandle).GetObjectName() << ".";
         for (const auto& entityHandle : group.second)
         {
-            const bool isImportant = registry.get<MetadataComponent>(entityHandle).m_IsImportant;
-            registry.emplace<SpaceObjectGroupComponent>(entityHandle, groupId, isImportant);
+            registry.emplace<SpaceObjectGroupComponent>(entityHandle, groupId, entityHandle == primaryEntityHandle);
             m_LabelGroups[groupId].push_back(entityHandle);
         }
         groupId++;
@@ -461,6 +468,14 @@ void SpaceObjectRenderSystem::GenerateLabelsVertexData()
 
     view.each([this, currentMask, &registry](const auto entityHandle, const MetadataComponent& metadataComponent) {
         if (!metadataComponent.IsVisible())
+        {
+            return;
+        }
+
+        // The rest of a group sit under its primary element's label. Leaving them without a label
+        // or picking means hovering or clicking the group always lands on the primary element.
+        const SpaceObjectGroupComponent* pSpaceObjectGroupComponent = registry.try_get<SpaceObjectGroupComponent>(entityHandle);
+        if (pSpaceObjectGroupComponent && !pSpaceObjectGroupComponent->IsPrimaryElement())
         {
             return;
         }
@@ -485,10 +500,7 @@ void SpaceObjectRenderSystem::GenerateLabelVertexData(EntityHandle entityHandle,
         SpaceObjectGroupComponent* pSpaceObjectGroupComponent = registry.try_get<SpaceObjectGroupComponent>(entityHandle);
         if (pSpaceObjectGroupComponent)
         {
-            if (pSpaceObjectGroupComponent->IsPrimaryElement())
-            {
-                labelStream << "\1" << metadataComponent.GetObjectName() << " (" << m_LabelGroups[pSpaceObjectGroupComponent->GetGroupId()].size() << ")";
-            }
+            labelStream << "\1" << metadataComponent.GetObjectName() << " (" << m_LabelGroups[pSpaceObjectGroupComponent->GetGroupId()].size() << ")";
         }
         else
         {
@@ -574,13 +586,18 @@ void SpaceObjectRenderSystem::RetireFailedSpaceObjects()
     entt::registry& registry = GetActiveScene()->GetRegistry();
     auto view = registry.view<const PropagationFailureComponent, MetadataComponent>();
 
-    view.each([this, &registry](const EntityHandle entityHandle, const PropagationFailureComponent&, MetadataComponent& metadataComponent) {
+    bool hasRetiredGroupPrimary = false;
+    view.each([this, &registry, &hasRetiredGroupPrimary](const EntityHandle entityHandle, const PropagationFailureComponent&, MetadataComponent& metadataComponent) {
         // Already retired: the component is a latch, so there is work here only on the frame an
         // object first fails.
         if (!metadataComponent.IsVisible())
         {
             return;
         }
+
+        // The rest of its group has no label of its own, so the group needs a new primary.
+        const SpaceObjectGroupComponent* pSpaceObjectGroupComponent = registry.try_get<SpaceObjectGroupComponent>(entityHandle);
+        hasRetiredGroupPrimary |= pSpaceObjectGroupComponent && pSpaceObjectGroupComponent->IsPrimaryElement();
 
         metadataComponent.SetVisible(false);
         registry.remove<OrbitalStateComponent, PropagationPendingComponent, LabelComponent, MousePickingComponent, SpaceObjectGroupComponent>(entityHandle);
@@ -597,6 +614,13 @@ void SpaceObjectRenderSystem::RetireFailedSpaceObjects()
             Game::Get()->GetSector()->SetSelectedSpaceObject(nullptr);
         }
     });
+
+    // Rebuilds every group, picking new primaries from the objects still visible. Rare enough that
+    // the full rebuild a filter change does is fine here.
+    if (hasRetiredGroupPrimary)
+    {
+        NotifyGroupFiltersChanged();
+    }
 }
 
 /*

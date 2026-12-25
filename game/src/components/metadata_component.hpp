@@ -26,8 +26,6 @@ public:
         m_ObjectType = Json::DeserializeString(pContext, json, "object_type", "UNKNOWN");
     }
 
-    bool m_IsImportant{ false };
-
     const std::string& GetObjectName() const { return m_ObjectName; }
     const std::string& GetObjectId() const { return m_ObjectId; }
     uint32_t GetNoradCatalogueId() const { return m_NoradCatalogueId; }
